@@ -1,7 +1,7 @@
 // =========================================================
 // ⭐ VERSIÓN DEL SERVIDOR
 // =========================================================
-const SERVER_VERSION = '1.2.12-vip-hasta-optimizado';
+const SERVER_VERSION = '1.2.13-prueba-3-dias';
 
 const express = require('express');
 const cors = require('cors');
@@ -85,6 +85,8 @@ function rankPlan(plan) {
 }
 
 function duracionDiasPlan(plan) {
+  const t = (plan || '').toLowerCase();
+  if (t.includes('prueba')) return 3; // ⭐ CAMBIADO: Prueba de 3 días
   const r = rankPlan(plan);
   if (r === 3) return 360;
   if (r === 2) return 180;
@@ -652,13 +654,13 @@ app.post('/api/negocios', async (req, res) => {
         const licenciaDoc = await db.collection('licencias').doc(agregadoPor).get();
         let puedeObtenerPrueba = false;
         let vipHastaPruebaLocal = null;
-        let duracionPruebaLocal = 1;
+        let duracionPruebaLocal = 3; // ⭐ CAMBIADO A 3 DÍAS
 
         if (licenciaDoc.exists) {
           const licData = licenciaDoc.data();
           if (licData.tipoPlan && licData.tipoPlan.toLowerCase() === 'prueba') {
             const inicio = licData.fechaActivacion.toDate().getTime();
-            const duracion = licData.duracionDias ?? 1;
+            const duracion = licData.duracionDias ?? 3; // ⭐ CAMBIADO A 3 DÍAS
             const fin = inicio + duracion * 86400000;
 
             if (fin > Date.now()) {
@@ -690,7 +692,7 @@ app.post('/api/negocios', async (req, res) => {
             fechaCreacion: admin.firestore.FieldValue.serverTimestamp(),
           }, { merge: true });
           
-          console.log(`✅ Licencia de PRUEBA (1 día) creada por primera vez para @${agregadoPor}`);
+          console.log(`✅ Licencia de PRUEBA (3 días) creada por primera vez para @${agregadoPor}`); // ⭐ CAMBIADO
         }
 
         if (puedeObtenerPrueba) {
@@ -1158,7 +1160,7 @@ app.put('/api/negocios/:id/reclamar', async (req, res) => {
     const validacionLicencia = await validarLicenciaActiva(username);
     if (!validacionLicencia.activa && !esAdmin(username)) {
       const nuevaFechaActivacion = admin.firestore.Timestamp.now();
-      const duracionPrueba = 1;
+      const duracionPrueba = 3; // ⭐ CAMBIADO A 3 DÍAS
       const fechaExpPrueba = new Date(nuevaFechaActivacion.toDate().getTime() + duracionPrueba * 86400000);
       
       await db.collection('licencias').doc(username).set({
@@ -1169,7 +1171,7 @@ app.put('/api/negocios/:id/reclamar', async (req, res) => {
         fechaCreacion: admin.firestore.FieldValue.serverTimestamp(),
       }, { merge: true });
       
-      console.log(`✅ Licencia de PRUEBA (1 día) creada automáticamente al reclamar para @${username}`);
+      console.log(`✅ Licencia de PRUEBA (3 días) creada automáticamente al reclamar para @${username}`); // ⭐ CAMBIADO
     }
 
     if (negocioData.propietarioUsername &&
